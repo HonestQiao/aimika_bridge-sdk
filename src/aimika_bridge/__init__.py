@@ -9,13 +9,14 @@
 
 from . import firmware, songs
 from .client import DEFAULT, Aimika_bridge
+from .playback import play_frames
 from .errors import (Aimika_bridgeCommandError, Aimika_bridgeConnectError, Aimika_bridgeError, Aimika_bridgeFirmwareError, Aimika_bridgePortBusy,
                      Aimika_bridgeProtocolError, Aimika_bridgeTimeout)
 from .sim import LoopbackLink, VirtualFirmware
 from .transport import BAUDS, DEFAULT_BAUD, PID, VID, PortInfo, discover_ports
 
 __version__ = "1.0.0"
-__all__ = ["Aimika_bridge", "songs", "Aimika_bridgeError", "Aimika_bridgeConnectError", "Aimika_bridgePortBusy", "Aimika_bridgeTimeout",
+__all__ = ["Aimika_bridge", "play_frames", "songs", "Aimika_bridgeError", "Aimika_bridgeConnectError", "Aimika_bridgePortBusy", "Aimika_bridgeTimeout",
            "Aimika_bridgeProtocolError", "Aimika_bridgeFirmwareError", "Aimika_bridgeCommandError", "VirtualFirmware",
            "LoopbackLink", "PortInfo", "discover_ports", "BAUDS", "DEFAULT_BAUD", "VID", "PID", "DEFAULT",
            "__version__"]

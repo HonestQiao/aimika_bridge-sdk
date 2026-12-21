@@ -63,7 +63,7 @@ class Protocol:
                     resp = self._read_response(deadline)
                     if resp is None:
                         break
-                    # 固件在错波特率探测/切换后可能补发一条 "ERR 7 rx fault"（其源码注释明确说此错误无害）。
+                    # 固件在波特率切换后可能补发一条 "ERR 7 rx fault"，属于残留应答。
                     # 它不是本次 ECHO 的应答，跳过继续读，别把它当成一次失败尝试。
                     if resp == "ERR 7 rx fault" or resp.startswith("ERR 7 "):
                         continue
