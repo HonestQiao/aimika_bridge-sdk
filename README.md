@@ -337,5 +337,10 @@ python3 tools/imu_stream_test.py --hz 100 --seconds 10
 
 ## 相关链接
 
-- 固件仓库：<https://github.com/HonestQiao/aimika_bridge-firmware>
-- 实践发布论坛：<https://forum.eepw.com.cn/forum/418/1>
+- 固件仓库：
+  - GitHub：<https://github.com/HonestQiao/aimika_bridge-firmware>
+  - Gitee：<https://gitee.com/honestqiao/aimika_bridge-firmware>
+- SDK 仓库（本仓库）：
+  - GitHub：<https://github.com/HonestQiao/aimika_bridge-sdk>
+  - Gitee：<https://gitee.com/honestqiao/aimika_bridge-sdk>
+- 实践分享帖：<https://forum.eepw.com.cn/thread/402951/1>
