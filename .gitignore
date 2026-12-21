@@ -1,0 +1,21 @@
+# aimika_bridge SDK · 提交排除规则
+
+# Python 虚拟环境与构建产物
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# macOS / 编辑器
+.DS_Store
+*.swp
+*~
+
+# 本地运行日志与快照（测试生成的 OLED 预览等）
+*.log
+aimikabridge_oled.png
+aimika_bridge_oled.png
