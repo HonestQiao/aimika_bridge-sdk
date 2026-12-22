@@ -7,22 +7,44 @@
 
 - Python ≥ 3.9，依赖只有 `pyserial` 和 `Pillow`
 - 没有板子也能跑：内置模拟器
-- 配套固件：[aimika_bridge-firmware](https://github.com/HonestQiao/aimika_bridge-firmware)（源码、发布版 hex、烧录脚本）
+- 配套固件：[aimika_bridge-firmware](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）（源码、发布版 hex、烧录脚本）
 
 ![AI 米卡开发板全貌](docs/board_overview.jpg)
 
 ## 安装
 
-按是否连接真板分两条路径：
+SDK 以源码方式安装，GitHub 与 Gitee 均可，任选其一（国内推荐 Gitee）。
 
-**只用模拟器（没有板子）**——只需安装包，然后用 `--sim` 或 `simulate=True` 运行：
+**macOS / Linux**
 
 ```bash
-pip install /路径/to/aimika_bridge/sdk          # 或者 cd aimika_bridge/sdk && pip install -e .
-aimika_bridge --sim doctor                      # 自检：不碰板子
+git clone https://github.com/HonestQiao/aimika_bridge-sdk.git
+# 或国内镜像：git clone https://gitee.com/honestqiao/aimika_bridge-sdk.git
+cd aimika_bridge-sdk
+python3 -m venv .venv          # 创建虚拟环境（只需一次）
+source .venv/bin/activate      # 激活：提示符前出现 (.venv)
+pip install -e .               # 需要 MCP 时改用 pip install -e ".[mcp]"
+aimika_bridge --sim doctor     # 自检：不碰板子
 ```
 
-**连接真板**——板子上需要 **aimika_bridge v1.0.0** 固件，见 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware) 的 `aimika_bridge_v1.0.0.hex`，用 MPLAB SNAP 烧录一次。具体步骤见固件仓库的 `flash.sh`（读 ID → 烧录 → 再烧一次作 SNAP 复位 → 读回校验）。
+**Windows（PowerShell）**
+
+```powershell
+git clone https://github.com/HonestQiao/aimika_bridge-sdk.git
+# 或国内镜像：git clone https://gitee.com/honestqiao/aimika_bridge-sdk.git
+cd aimika_bridge-sdk
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1   # 激活：提示符前出现 (.venv)
+pip install -e .               # 需要 MCP 时改用 pip install -e ".[mcp]"
+aimika_bridge --sim doctor
+```
+
+> `.venv` 就是上面 `python3 -m venv .venv`（Windows 为 `py -m venv .venv`）创建的虚拟环境，把依赖装在项目目录内、不污染系统 Python。只需创建一次；每次新开终端都要先激活，看到提示符前的 `(.venv)` 即为成功，此后所有示例直接写 `python ...`、`aimika_bridge ...` 即可；用 `deactivate` 退出。
+>
+> Windows 若激活时提示"禁止运行脚本"，可改用 CMD 执行 `.venv\Scripts\activate.bat`，或在 PowerShell 先运行 `Set-ExecutionPolicy -Scope Process RemoteSigned` 再激活。
+> 完整使用文档：<https://github.com/HonestQiao/aimika_bridge-docs> ｜ <https://gitee.com/honestqiao/aimika_bridge-docs>
+
+**连接真板**——板子上需要 **aimika_bridge v1.0.0** 固件，见 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）的 `aimika_bridge_v1.0.0.hex`，用 MPLAB SNAP 烧录一次。具体步骤见固件仓库的 `flash.sh`（读 ID → 烧录 → 再烧一次作 SNAP 复位 → 读回校验）。
 
 ```bash
 aimika_bridge doctor                            # 自检：环境、串口、板子、固件、延迟
@@ -112,7 +134,7 @@ b.buttons.wait_release("ok")
 
 五向键：`up` `down` `left` `right` `ok`；`reset` 是 RA1 上那个键（aimika_bridge 固件下按它不复位，就是个普通按键）。
 
-**关于旋转编码器**：板上的 RB6/RB7 一对引脚被 USB 串口（MCP2221）和旋转编码器经 SW2 物理复用，二者不能同时占用。本 SDK 默认走 USB 模式（SW2 拨上位 UART），此时编码器不可用。要使用编码器，需让固件进入 J6 模式（SW2 拨下位编码器、按住 RA7 开机），串口随之改走 J6 外接的 USB2TTL，连接时用 `--port` 指定该串口。SDK 目前未封装编码器读数，可直接发 `aimika_bridge raw ENC` 调用固件命令。两种模式的进入方式、接线与状态屏详见[固件仓库 README 的「串口与旋转编码器」](https://github.com/HonestQiao/aimika_bridge-firmware#串口与旋转编码器)。
+**关于旋转编码器**：板上的 RB6/RB7 一对引脚被 USB 串口（MCP2221）和旋转编码器经 SW2 物理复用，二者不能同时占用。本 SDK 默认走 USB 模式（SW2 拨上位 UART），此时编码器不可用。要使用编码器，需让固件进入 J6 模式（SW2 拨下位编码器、按住 RA7 开机），串口随之改走 J6 外接的 USB2TTL，连接时用 `--port` 指定该串口。SDK 目前未封装编码器读数，可直接发 `aimika_bridge raw ENC` 调用固件命令。两种模式的进入方式、接线与状态屏详见[固件仓库 README 的「串口与旋转编码器」](https://github.com/HonestQiao/aimika_bridge-firmware#串口与旋转编码器)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）。
 
 ### LED 与马达
 
@@ -230,9 +252,10 @@ AIMIKA_BRIDGE_PORT=你的串口名 aimika_bridge info            # 插了多块�
 | `board_status.py` | 开机状态/串口模式 | `nl_control.py` | 自然语言控制 |
 
 ```bash
-.venv/bin/python examples/led.py --sim                          # 先仿真
-.venv/bin/python examples/led.py --port /dev/cu.usbmodem142101  # 真板实测
+python examples/led.py --sim                          # 先仿真
+python examples/led.py --port /dev/cu.usbmodem142101  # 真板实测；Windows 端口形如 COM3
 ```
+（以上在已激活 `.venv` 的终端中执行；不激活时 macOS/Linux 用 `.venv/bin/python`，Windows 用 `.venv\Scripts\python.exe`。）
 
 ## 固件协议
 
@@ -270,21 +293,28 @@ AIMIKA_BRIDGE_PORT=你的串口名 aimika_bridge info            # 插了多块�
 
 把板子能力暴露为 13 个 MCP 工具（`board_info`、`read_sensors`、`temperature_humidity`、`oled_text`、`oled_clear`、`show_temperature_humidity`、`set_led`、`beep`、`play_song`、`stop_all`、`read_buttons`、`read_ir`、`list_songs`），stdio 传输。
 
-安装依赖（mcp 是可选依赖，核心 SDK 不受影响）：
+安装依赖（mcp 是可选依赖，核心 SDK 不受影响；在已激活 `.venv` 的 SDK 源码目录执行）：
 ```bash
-cd aimika_bridge/sdk && .venv/bin/pip install -e ".[mcp]"
+pip install -e ".[mcp]"
 ```
 
-MCP 客户端配置（`mcpServers`）：
+取得本机 `aimika_bridge-mcp` 路径：macOS/Linux 执行 `which aimika_bridge-mcp`；Windows PowerShell 执行 `(Get-Command aimika_bridge-mcp).Source` 或 `where aimika_bridge-mcp`。
+
+MCP 客户端配置（`mcpServers`）——**macOS / Linux**：
 ```json
-{"aimika_bridge": {"command": "/绝对路径/aimika_bridge/sdk/.venv/bin/aimika_bridge-mcp"}}
+{"aimika_bridge": {"command": "/你的路径/aimika_bridge-sdk/.venv/bin/aimika_bridge-mcp"}}
+```
+
+**Windows**（JSON 中反斜杠须写成 `\\`，或用正斜杠 `/`）：
+```json
+{"aimika_bridge": {"command": "C:\\Users\\你的用户名\\aimika_bridge-sdk\\.venv\\Scripts\\aimika_bridge-mcp.exe"}}
 ```
 无板子演示：启动时加环境变量 `AIMIKA_BRIDGE_SIM=1`。
 
-自带客户端验证脚本（列工具 + 逐个调用，默认模拟器）：
+自带客户端验证脚本（列工具 + 逐个调用，默认模拟器；在激活的虚拟环境中执行）：
 ```bash
-.venv/bin/python tools/verify_mcp.py            # 模拟器：10/10 通过
-.venv/bin/python tools/verify_mcp.py --real     # 真板：10/10 通过
+python tools/verify_mcp.py            # 模拟器：10/10 通过
+python tools/verify_mcp.py --real     # 真板：10/10 通过
 ```
 
 ### Skill
@@ -294,8 +324,8 @@ Skill `aimika_bridge-sensor-display`：智能体加载后，可独立完成"读�
 ### 演示
 
 ```bash
-# 自然语言操控：中文 → 意图 → SDK 动作
-.venv/bin/python examples/nl_control.py "把温湿度显示到屏幕上"
+# 自然语言操控：中文 → 意图 → SDK 动作（在已激活 .venv 的终端中执行）
+python examples/nl_control.py "把温湿度显示到屏幕上"
 ```
 
 自然语言解析是离线规则版，输出意图 JSON；接真实 LLM 时把 `parse_intent()` 换成模型输出同结构 JSON 即可，执行层不动。
@@ -303,7 +333,7 @@ Skill `aimika_bridge-sensor-display`：智能体加载后，可独立完成"读�
 ## 测试
 
 ```bash
-cd tests && python3 -m unittest discover -s . -p "test_*.py"
+cd tests && python -m unittest discover -s . -p "test_*.py"   # Windows 用 python；macOS/Linux 亦可用 python3
 ```
 
 不需要硬件；`live_test.py` 是对真板子的回归，板子连着时手动跑。
@@ -311,7 +341,7 @@ cd tests && python3 -m unittest discover -s . -p "test_*.py"
 IMU 连续采集验证（要连板子）：
 
 ```bash
-python3 tools/imu_stream_test.py --hz 100 --seconds 10
+python tools/imu_stream_test.py --hz 100 --seconds 10   # macOS/Linux 亦可用 python3
 ```
 
 单调时钟调度到目标频率，统计实际频率、采样点数、间隔抖动、串口错误与数据有效性。频率上限受电脑轮询 I²C 的速度限制。
@@ -330,7 +360,7 @@ python3 tools/imu_stream_test.py --hz 100 --seconds 10
 | --- | --- |
 | `串口 … 正被别的程序占用` | 同一时刻只能有一个程序连板子。关掉 MPLAB 的串口窗口、串口助手、另一个 aimika_bridge 进程 |
 | `没有找到 AI 米卡` | 查 USB 线（要能传数据的）、板子电源开关、SW2 拨在上位 UART；或 `Aimika_bridge(port=...)` 指定 |
-| `板子没有应答` | 固件不是 aimika_bridge？用 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware) 的 hex 重烧；按一下复位键 |
+| `板子没有应答` | 固件不是 aimika_bridge？用 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）的 hex 重烧；按一下复位键 |
 | `固件……要协议 1` | 同上，固件版本太旧 |
 | 命令偶发超时 | 拔插 USB；`aimika_bridge doctor` 看延迟。SDK 每条命令都有超时和一次自动重试 |
 | 遥控器按键 `b.ir.wait()` 一直超时、但边沿数在涨 | 多半不是标准 NEC 协议（如空调遥控器）。见[功能 API → 红外](#红外)——采集正常不等于能解出按键码 |
@@ -343,4 +373,7 @@ python3 tools/imu_stream_test.py --hz 100 --seconds 10
 - SDK 仓库（本仓库）：
   - GitHub：<https://github.com/HonestQiao/aimika_bridge-sdk>
   - Gitee：<https://gitee.com/honestqiao/aimika_bridge-sdk>
+- 文档仓库：
+  - GitHub：<https://github.com/HonestQiao/aimika_bridge-docs>
+  - Gitee：<https://gitee.com/honestqiao/aimika_bridge-docs>
 - 实践分享帖：<https://forum.eepw.com.cn/thread/402951/1>
