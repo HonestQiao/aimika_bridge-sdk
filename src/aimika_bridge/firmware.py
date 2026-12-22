@@ -34,7 +34,9 @@ def hex_info(directory: str = FIRMWARE_DIR) -> dict | None:
 def flash_hint(info: dict | None) -> str:
     """给 ``aimika_bridge doctor`` 用的一句话。"""
     if info is None:
-        return "这个包没有带固件文件；到 https://github.com/HonestQiao/aimika_bridge-firmware 找 aimika_bridge_v1.0.0.hex，或重新安装完整的包"
+        return ("这个包没有带固件文件；到 https://github.com/HonestQiao/aimika_bridge-firmware "
+                "找 aimika_bridge_v1.0.0.hex，或看文档 https://github.com/HonestQiao/aimika_bridge-docs")
     ver = f"v{info['fw']}、协议 {info['proto']}、" if info["fw"] else ""
     return (f"随包固件：{info['path']}（{ver}md5 {info['md5']}）。"
-            "烧录：MPLAB IPE 选 PIC18F27Q10、导入这个 hex、Program；或者用工程里的 tools/aimika_bridge_flash.sh")
+            "烧录：MPLAB IPE 选 PIC18F27Q10、导入这个 hex、Program；或用固件仓库根目录的 flash.sh"
+            "（文档：https://github.com/HonestQiao/aimika_bridge-docs）")

@@ -291,7 +291,16 @@ python examples/led.py --port /dev/cu.usbmodem142101  # 真板实测；Windows �
 
 ### MCP 服务器
 
-把板子能力暴露为 13 个 MCP 工具（`board_info`、`read_sensors`、`temperature_humidity`、`oled_text`、`oled_clear`、`show_temperature_humidity`、`set_led`、`beep`、`play_song`、`stop_all`、`read_buttons`、`read_ir`、`list_songs`），stdio 传输。
+把板子能力暴露为 38 个 MCP 工具，与 CLI 能力一一对应，stdio 传输：
+
+| 分组 | 工具 |
+| --- | --- |
+| 状态与自检 | `board_info`、`doctor`、`ping`、`rx_counters`、`board_reset` |
+| 传感器、时钟与总线 | `read_sensors`、`temperature_humidity`、`read_light`、`light_close`、`imu_calibrate`、`power_detail`、`adc_read`、`rtc_now`、`rtc_set`、`eeprom_read`、`eeprom_write`、`i2c_scan`、`i2c_transfer` |
+| OLED 显示 | `oled_text`、`oled_image`、`oled_clear`、`oled_contrast`、`oled_invert`、`oled_display`、`show_env_panel`、`show_temperature_humidity` |
+| LED、声音与马达 | `led`、`set_led`、`beep`、`play_song`、`motor_run`、`stop_all` |
+| 输入 | `read_buttons`、`buttons_wait`、`buttons_events`、`read_ir` |
+| 其他 | `raw_command`、`list_songs` |
 
 安装依赖（mcp 是可选依赖，核心 SDK 不受影响；在已激活 `.venv` 的 SDK 源码目录执行）：
 ```bash
@@ -313,13 +322,15 @@ MCP 客户端配置（`mcpServers`）——**macOS / Linux**：
 
 自带客户端验证脚本（列工具 + 逐个调用，默认模拟器；在激活的虚拟环境中执行）：
 ```bash
-python tools/verify_mcp.py            # 模拟器：10/10 通过
-python tools/verify_mcp.py --real     # 真板：10/10 通过
+python tools/verify_mcp.py            # 模拟器：32/32 通过（31 个只读/显示工具，32 次调用）
+python tools/verify_mcp.py --real     # 真板：32/32 通过
 ```
+
+MCP 服务器首次调用工具时连接串口并保持占用；期间同一块板子不能再被 CLI 或其他程序打开。
 
 ### Skill
 
-Skill `aimika_bridge-sensor-display`：智能体加载后，可独立完成"读温湿度并显示到 OLED"——核心走 MCP 工具 `show_temperature_humidity`，也提供 CLI 备选路径。
+Skill `aimika-bridge-sensor-display`：智能体加载后，可自动完成环境安装（内部执行 `skill/scripts/install_env.py`，用户无需手敲命令），并覆盖全部 38 个 MCP 工具能力。核心默认动作是"读温度、湿度、亮度并用中文显示到 OLED"（走 `show_env_panel`），LED、声音、按键、红外、时钟、EEPROM、I2C/ADC 等板子操作同样一句话驱动；也提供 CLI 备选路径。可安装地址：<https://raw.githubusercontent.com/HonestQiao/aimika_bridge-sdk/main/skill/SKILL.md>（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-sdk/raw/main/skill/SKILL.md>）。
 
 ### 演示
 
@@ -336,7 +347,7 @@ python examples/nl_control.py "把温湿度显示到屏幕上"
 cd tests && python -m unittest discover -s . -p "test_*.py"   # Windows 用 python；macOS/Linux 亦可用 python3
 ```
 
-不需要硬件；`live_test.py` 是对真板子的回归，板子连着时手动跑。
+共 122 个单元测试，不需要硬件；`live_test.py` 是对真板子的回归，板子连着时手动跑。
 
 IMU 连续采集验证（要连板子）：
 
@@ -346,19 +357,13 @@ python tools/imu_stream_test.py --hz 100 --seconds 10   # macOS/Linux 亦可用 
 
 单调时钟调度到目标频率，统计实际频率、采样点数、间隔抖动、串口错误与数据有效性。频率上限受电脑轮询 I²C 的速度限制。
 
-真板实测工具（本仓库 `tests/hardware/`，需真实硬件）：
-
-- `ir_live_assistant.py` —— 交互式实收脚本，提示按键时机、每 5 秒报进度、自动写日志与完整边沿数据
-- `ir_analyze.py` —— 边沿数据分析（脉冲簇、引导码、位数、按键分组）
-- `e8_ir.py --release` —— 发布版下跳过诊断命令，只做 NEC 自测与实收
-- `v3_regress.py`、`rx_resync.py` —— 协议 1 上板回归与串口故障恢复
-- `e1_serial.py` 是这些脚本的公共串口助手；`e3_oled.py`/`e5_sound.py`/`e6_sensors.py` 是各功能实测
+真板实测脚本位于 `tests/hardware/`，连接硬件时可手动运行。
 
 ## 遇到问题
 
 | 现象 | 处理 |
 | --- | --- |
-| `串口 … 正被别的程序占用` | 同一时刻只能有一个程序连板子。关掉 MPLAB 的串口窗口、串口助手、另一个 aimika_bridge 进程 |
+| `串口 … 正被别的程序占用` | 同一时刻只能有一个程序连板子。MCP 服务器在首次调用工具后会保持串口连接，切到 CLI 前先停止 MCP 客户端；也检查 MPLAB 串口窗口、串口助手等其他进程 |
 | `没有找到 AI 米卡` | 查 USB 线（要能传数据的）、板子电源开关、SW2 拨在上位 UART；或 `Aimika_bridge(port=...)` 指定 |
 | `板子没有应答` | 固件不是 aimika_bridge？用 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）的 hex 重烧；按一下复位键 |
 | `固件……要协议 1` | 同上，固件版本太旧 |

@@ -23,8 +23,9 @@ async def main(real: bool = False) -> int:
     env = os.environ.copy()
     if not real:
         env["AIMIKA_BRIDGE_SIM"] = "1"
+    exe = ".venv/Scripts/aimika_bridge-mcp.exe" if sys.platform == "win32" else ".venv/bin/aimika_bridge-mcp"
     params = StdioServerParameters(
-        command=str(SDK / ".venv" / "bin" / "aimika_bridge-mcp"),
+        command=str(SDK / exe),
         args=[],
         env=env,
         cwd=str(SDK),
@@ -46,25 +47,47 @@ async def main(real: bool = False) -> int:
             if not names:
                 print("  [失败] 没有工具"); return 1
 
-            # 逐个调用（只读/显示类，不发声不震动）
+            # 逐个调用（只读/显示类；不测发声、震动、写 EEPROM、对时、软复位、图片）
             calls = [
                 ("board_info", {}),
-                ("temperature_humidity", {}),
+                ("doctor", {}),
+                ("ping", {"n": 3}),
+                ("rx_counters", {}),
                 ("read_sensors", {}),
-                ("show_temperature_humidity", {}),
+                ("temperature_humidity", {}),
+                ("read_light", {}),
+                ("light_close", {}),
+                ("imu_calibrate", {"samples": 2}),
+                ("power_detail", {}),
+                ("adc_read", {"channel": 0}),
                 ("oled_text", {"text": "MCP OK", "size": 16}),
                 ("oled_clear", {}),
+                ("oled_contrast", {"value": 127}),
+                ("oled_invert", {"on": False}),
+                ("oled_display", {"on": True}),
+                ("show_temperature_humidity", {}),
+                ("show_env_panel", {}),
+                ("led", {"mode": "on"}),
+                ("led", {"mode": "off"}),
                 ("set_led", {"brightness": 900}),
-                ("list_songs", {}),
-                ("read_buttons", {}),
                 ("stop_all", {}),
+                ("read_buttons", {}),
+                ("buttons_wait", {"timeout": 0.01}),
+                ("buttons_events", {}),
+                ("read_ir", {"timeout": 0.01}),
+                ("rtc_now", {}),
+                ("eeprom_read", {"addr": 0, "n": 4}),
+                ("i2c_scan", {}),
+                ("i2c_transfer", {"addr": 111, "read": 1}),
+                ("raw_command", {"line": "HELLO"}),
+                ("list_songs", {}),
             ]
             print("\n逐项调用:")
             for name, args in calls:
                 try:
                     r = await session.call_tool(name, args)
                     text = "".join(getattr(c, "text", "") for c in r.content)
-                    is_err = getattr(r, "isError", False)
+                    is_err = getattr(r, "isError", False) or "Error executing tool" in text
                     flag = "失败" if is_err else "OK"
                     if is_err:
                         failures += 1

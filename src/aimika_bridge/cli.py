@@ -264,7 +264,7 @@ def cmd_keys(args, out: Out) -> int:
                 out.line("等按键（Ctrl-C 退出）…按板子上的键")
             if not args.as_json:
                 sys.stdout.flush()
-            name = b.buttons.wait_release(args.args[0], args.timeout) if args.release else \
+            name = b.buttons.wait_release(args.args or None, args.timeout) if args.release else \
                 b.buttons.wait(args.args or None, args.timeout)
             if name is None:
                 out.item("结果", "超时，没有按键", "key")

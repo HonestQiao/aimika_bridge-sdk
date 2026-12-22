@@ -80,7 +80,7 @@ def _cjk_font_path() -> tuple[str, int] | None:
 
 
 def load_font(size: int = 16, name: str | None = None):
-    """name 可以是字体文件路径，或者操作系统认识的字体名；不给就找一个带中文的系统字体。
+    """name 是字体文件路径；不给就找一个带中文的系统字体。
     实在找不到中文字体就用 Pillow 自带的（只有英文）。"""
     size = max(6, int(size))
     if name:

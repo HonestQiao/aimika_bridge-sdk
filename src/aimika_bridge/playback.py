@@ -11,8 +11,8 @@ from __future__ import annotations
 import time
 from typing import Callable
 
-from .errors import Aimika_bridgeConnectError
-from .transport import find_aimika_bridge_port
+from .errors import Aimika_bridgeConnectError, Aimika_bridgeProtocolError
+from .transport import BAUDS, find_aimika_bridge_port
 
 # 一帧 = 128×64 单色 = 1024 字节（8 页 × 128 列）
 FRAME_BYTES = 1024
@@ -58,6 +58,8 @@ def play_frames(frames: list[bytes], *, port: str | None = None, baud: int = 460
     for i, f in enumerate(frames):
         if len(f) != FRAME_BYTES:
             raise ValueError(f"第 {i} 帧应为 {FRAME_BYTES} 字节，实际 {len(f)}")
+    if baud not in BAUDS:
+        raise ValueError(f"波特率只能是 {BAUDS} 之一")
 
     if port is None:
         port = find_aimika_bridge_port()
@@ -82,7 +84,8 @@ def play_frames(frames: list[bytes], *, port: str | None = None, baud: int = 460
         ser.reset_input_buffer()
         for i, frame in enumerate(frames):
             ser.write(b"OLEDFRAME *1024\n" + frame)
-            _drain_ok(ser)                      # 等固件回 OK，确认这帧收妥
+            if not _drain_ok(ser):              # 等固件回 OK，确认这帧收妥
+                raise Aimika_bridgeProtocolError(f"第 {i + 1} 帧未收到 OK 应答")
             if delay:
                 time.sleep(delay)
             if on_frame:

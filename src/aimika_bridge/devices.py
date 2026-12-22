@@ -184,12 +184,10 @@ class Buttons:
         """等某个键被按下，返回键名；超时返回 None。keys 可以是一个名字或一组名字，省略表示任意键。"""
         wanted = self._names(keys)
         end = None if timeout is None else time.monotonic() + timeout
-        latched = True                                  # 固件支持按下锁存
         while True:
-            cur, pr, _ = self._b.keys()
+            _, pr, _ = self._b.keys()               # 固件支持按下锁存
             for n in wanted:
-                hit = pr & BUTTON_BITS[n] if latched else cur & BUTTON_BITS[n]
-                if hit:
+                if pr & BUTTON_BITS[n]:
                     return n
             if end is not None and time.monotonic() >= end:
                 return None
@@ -199,11 +197,10 @@ class Buttons:
         """等某个键松开，返回键名；超时返回 None。"""
         wanted = self._names(keys)
         end = None if timeout is None else time.monotonic() + timeout
-        latched = True
         while True:
-            cur, _, rl = self._b.keys()
+            _, _, rl = self._b.keys()
             for n in wanted:
-                if (rl & BUTTON_BITS[n]) if latched else not cur & BUTTON_BITS[n]:
+                if rl & BUTTON_BITS[n]:
                     return n
             if end is not None and time.monotonic() >= end:
                 return None

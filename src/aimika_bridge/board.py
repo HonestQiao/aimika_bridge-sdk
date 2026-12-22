@@ -149,7 +149,7 @@ class Bridge:
         """下发音符表（每个音符 4 字节：频率 uint16 小端 + 时长 uint16 小端，频率 0 为休止）并开始播放。"""
         if not notes or len(notes) % 4:
             raise ValueError("音符表必须是 4 的倍数个字节")
-        self._p.command(f"MELODY {int(dev)} *{len(notes)}", payload=notes,
+        self._p.command(f"MELODY {int(dev)} *{len(notes)}", payload=notes, retries=0,
                         timeout=max(1.0, len(notes) / 2000.0))
 
     def melody_status(self) -> dict[str, int]:

@@ -16,7 +16,7 @@ from .transport import Link
 
 MAX_LINE = 95                      # 固件的行缓冲上限
 _ERR = re.compile(r"ERR (\d+)(?: (.*))?")
-_NO_RETRY = {"BAUD", "RESET"}      # 重发会改变状态的命令不自动重试
+_NO_RETRY = {"BAUD", "RESET", "TONE", "MOTOR", "IRSTART"}   # 重发会改变状态的命令不自动重试
 
 
 class Protocol:
