@@ -330,7 +330,7 @@ MCP 服务器首次调用工具时连接串口并保持占用；期间同一块�
 
 ### Skill
 
-Skill `aimika-bridge-sensor-display`：智能体加载后，可自动完成环境安装（内部执行 `skill/scripts/install_env.py`，用户无需手敲命令），并覆盖全部 38 个 MCP 工具能力。核心默认动作是"读温度、湿度、亮度并用中文显示到 OLED"（走 `show_env_panel`），LED、声音、按键、红外、时钟、EEPROM、I2C/ADC 等板子操作同样一句话驱动；也提供 CLI 备选路径。可安装地址：<https://raw.githubusercontent.com/HonestQiao/aimika_bridge-sdk/main/skill/SKILL.md>（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-sdk/raw/main/skill/SKILL.md>）。
+Skill `aimika-bridge-sensor-display`：智能体加载后，可自动完成环境安装（内部执行 `skill/scripts/install_env.py`，用户无需手敲命令），并覆盖全部 38 个板子能力。核心默认动作是"读温度、湿度、亮度并用中文显示到 OLED"（走 `show_env_panel`），LED、声音、按键、红外、时钟、EEPROM、I2C/ADC 等板子操作同样一句话驱动。Skill 与 MCP 解耦：有 MCP 时走 MCP 工具，没有 MCP 时由 `skill/scripts/board_cli.py` 提供完全对等的 38 项能力；每次操作前用 `--probe` 探测串口独占状态，避免与常驻 MCP 抢口。可安装地址：<https://raw.githubusercontent.com/HonestQiao/aimika_bridge-sdk/main/skill/SKILL.md>（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-sdk/raw/main/skill/SKILL.md>）。
 
 ### 演示
 

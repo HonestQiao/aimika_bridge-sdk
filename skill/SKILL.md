@@ -15,12 +15,13 @@ allowed-tools: Read, Write, Bash, mcp__aimika_bridge__board_info, mcp__aimika_br
 执行本技能目录下的 `scripts/install_env.py`，自动完成 SDK 克隆、虚拟环境、依赖安装、MCP 配置写入与自检（幂等，可重复执行）：
 
 ```bash
-python scripts/install_env.py            # 相对本技能目录；默认装到当前目录的 aimika_bridge-sdk
-python scripts/install_env.py --check    # 只检查，不改动
+python scripts/install_env.py              # 相对本技能目录；默认装到当前目录的 aimika_bridge-sdk
+python scripts/install_env.py --check      # 只检查，不改动
 python scripts/install_env.py --dir /path/to/aimika_bridge-sdk
+python scripts/install_env.py --no-mcp     # 不写 MCP 配置，只用 CLI 路径
 ```
 
-脚本依次完成：克隆 SDK（GitHub 主源，失败自动切 Gitee 镜像）→ 创建 `.venv` → `pip install -e ".[mcp]"` → 取得 `aimika_bridge-mcp` 绝对路径并合并写入 `~/.workbuddy/mcp.json` 的 `mcpServers.aimika_bridge` → 以 `AIMIKA_BRIDGE_SIM=1` 运行 `tools/verify_mcp.py` 自检。
+脚本依次完成：克隆 SDK（GitHub 主源，失败自动切 Gitee 镜像）→ 创建 `.venv` → `pip install -e ".[mcp]"` → 取得 `aimika_bridge-mcp` 绝对路径并合并写入 `~/.workbuddy/mcp.json` 的 `mcpServers.aimika_bridge`（`--no-mcp` 时跳过此步）→ 以 `AIMIKA_BRIDGE_SIM=1` 运行 `tools/verify_mcp.py` 自检。
 
 脚本执行后，若客户端尚未信任该 MCP 服务器，提示用户在连接器管理页点「信任」；若调用报工具权限不足，提示放行 `mcp__aimika_bridge` 后重启客户端。这两步属于客户端交互，不能由脚本代劳。
 
@@ -39,41 +40,51 @@ python scripts/install_env.py --dir /path/to/aimika_bridge-sdk
 | 读按键、等待按键、按键事件、红外采集解码 | `read_buttons`、`buttons_wait`、`buttons_events`、`read_ir` |
 | 时钟读写、EEPROM 读写、I2C 扫描与传输、原始命令 | `rtc_now`、`rtc_set`、`eeprom_read`、`eeprom_write`、`i2c_scan`、`i2c_transfer`、`raw_command` |
 
-## 执行（自动选择 MCP，不可用则回退 CLI）
+## 执行（自动探测，MCP 与 CLI 对等可切换）
 
-Skill 本身只是一份指令，不占串口。真正占用串口的是 MCP 服务器进程（首次调用后常驻，直到客户端退出）或 CLI 脚本（短连接，用完即释放）。因此 Skill 与 MCP 不是二选一，而是 Skill 指导智能体优先使用 MCP。
+Skill 本身只是一份指令，不占串口。真正占用串口的是 MCP 服务器进程（首次调用后常驻，直到客户端退出）或 CLI 脚本（短连接，用完即释放）。两条路径覆盖完全相同的 38 个能力，参数与返回 JSON 也一致，用户可以随时停用 MCP 而 Skill 仍稳定运行。
 
-按以下顺序自动选择，用户无需判断：
+每次操作板子前先探测一次（只读，不碰板子）：
 
-1. 先尝试 MCP 工具 `board_info`。可用就全程走 MCP，不再启动 CLI。
-2. 若 MCP 工具不存在、未信任、权限未放行或连接失败，自动回退到下方 CLI 路径；若 `mcp.json` 已写入但客户端尚未生效，提示用户点「信任 / 放行权限」并重启客户端，同时可直接用 CLI 完成本次任务。
-3. 若提示串口被占用，说明另有程序（另一个 MCP 客户端、picocom、串口助手、MPLAB 串口窗口等）占着板子，提示用户关闭后再试，不要反复重试或同时混用 MCP 与 CLI。
+```bash
+python scripts/board_cli.py --probe
+```
 
-MCP 路径的执行步骤：
+返回 `recommendation`：`mcp`（MCP 进程在运行）→ 用 MCP 工具；`mcp_or_busy`（串口已被独占）→ 优先调 MCP 工具，若 MCP 不可用则提示用户关闭占口程序，**不要启动 CLI**；`cli`（MCP 未运行且串口空闲）→ 直接走下方 CLI 路径。
 
-1. 调 `board_info` 确认板子在线、固件版本、是否模拟器（同时返回 I2C 器件列表）。
-2. 当用户要求读温度、湿度、亮度并上屏时，调 `show_env_panel`：一步完成「读 SHT40 温湿度 + RPR-0521RS 光照 + 中文三行显示到 OLED（温度/湿度/亮度）」，返回 `{temp_c, humidity, light, shown_on_oled}`；内部读完自动关闭光感测量。
+按探测结果选择，用户无需判断，也不要在同一次任务里混用两条路径：
+
+1. `recommendation` 为 `mcp` 或 `mcp_or_busy` 时，用 MCP 工具；若工具不存在、未信任、权限未放行或调用失败，先按 `mcp_or_busy` 处理，提示用户点「信任 / 放行权限」并重启客户端，或关闭占口的程序。
+2. `recommendation` 为 `cli` 时，直接走下方 CLI 路径，不必尝试 MCP。
+
+两条路径共用的执行步骤（工具名与参数见 18 篇及上表）：
+
+1. 调用 `board_info` 确认板子在线、固件版本、是否模拟器（同时返回 I2C 器件列表）。
+2. 当用户要求读温度、湿度、亮度并上屏时，调用 `show_env_panel`：一步完成「读 SHT40 温湿度 + RPR-0521RS 光照 + 中文三行显示到 OLED（温度/湿度/亮度）」，返回 `{temp_c, humidity, light, shown_on_oled}`；内部读完自动关闭光感测量。
 3. 用户提出其他要求（亮灯、显示图片、播放旋律、读按键、读时钟、I2C 操作等）时，按上表直接选用对应能力，不必让用户指定工具名或参数。
 4. 按下方回报格式用中文回报用户。若 `shown_on_oled` 不为 true，报告异常。
 
 回报格式：`温度 X C / 湿度 Y % / 亮度 Z，已中文显示到 OLED`（示例：`温度 18.7 C / 湿度 48.4 % / 亮度 130，已中文显示到 OLED`）。
 
-## CLI 回退路径（MCP 不可用时）
+## CLI 路径（无 MCP 时，38 项能力对等）
 
-执行本技能目录下的 `scripts/show_env_panel.py`（需在已激活 `.venv` 的 SDK 环境中；其他板子操作可用 SDK 命令行 `aimika_bridge`）：
+用 `scripts/board_cli.py`，工具名与 18 篇的 38 个 MCP 工具完全一致，入参为 JSON 对象，返回同样的 JSON 文本；每次调用短连接，用完即释放串口：
 
 ```bash
-python scripts/show_env_panel.py --sim    # 模拟器
-python scripts/show_env_panel.py          # 真板，自动发现串口
+python scripts/board_cli.py show_env_panel
+python scripts/board_cli.py oled_text --args '{"text":"你好","size":16}'
+python scripts/board_cli.py --sim board_info    # 模拟器，不碰硬件
+python scripts/board_cli.py --list              # 列出全部 38 个工具名
 ```
 
-该脚本与 MCP 工具 `show_env_panel` 共用同一套 SDK 逻辑，读完自动关闭光感测量。
+`scripts/show_env_panel.py` 是核心面板的简写脚本，与 `board_cli.py show_env_panel` 等价。
 
 ## 验证标准
 
 - 智能体无需用户逐步指导即可完成：准备环境 → 判断板子在线 → 理解用户意图并选用合适能力 → 中文回报结果。
 - 环境显示场景的回报含具体数值与「已中文显示到 OLED」确认；模拟器模式须明确说明是模拟读数。
 - 不主动触发发声、震动，不改写 EEPROM、时钟或复位板子；仅当用户明确提出相应要求时才执行这些操作。
+- 无 MCP 时，38 项能力通过 `board_cli.py` 对等可用；每次操作前用 `--probe` 确认串口状态，不与常驻 MCP 抢口。
 
 ## 相关资源
 

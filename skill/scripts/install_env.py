@@ -89,6 +89,8 @@ def main() -> int:
     p.add_argument("--mcp-config", type=Path, default=Path.home() / ".workbuddy/mcp.json",
                    help="WorkBuddy MCP 配置文件")
     p.add_argument("--check", action="store_true", help="只检查，不安装")
+    p.add_argument("--no-mcp", action="store_true",
+                   help="不写入 MCP 配置（只装 SDK 与 Skill 脚本，适配无 MCP 客户端）")
     args = p.parse_args()
 
     sdk = args.dir.resolve()
@@ -103,11 +105,15 @@ def main() -> int:
         return 0
 
     ensure_sdk(sdk)
-    entry = ensure_venv_and_deps(sdk)
-    merge_mcp_config(entry, args.mcp_config)
+    ensure_venv_and_deps(sdk)
+    if not args.no_mcp:
+        merge_mcp_config(mcp_entry(sdk), args.mcp_config)
     verify(sdk)
-    print("\n安装完成。若客户端尚未信任该 MCP 服务器，请在连接器管理页点『信任』；"
-          "若调用提示工具权限不足，请放行 mcp__aimika_bridge 后重启客户端。")
+    if args.no_mcp:
+        print("\n安装完成（未写入 MCP 配置）。板子操作走 skill/scripts/board_cli.py。")
+    else:
+        print("\n安装完成。若客户端尚未信任该 MCP 服务器，请在连接器管理页点『信任』；"
+              "若调用提示工具权限不足，请放行 mcp__aimika_bridge 后重启客户端。")
     return 0
 
 
