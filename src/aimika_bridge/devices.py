@@ -150,7 +150,7 @@ class Oled:
 
 
 class Buttons:
-    """五向键 + RA1 上的那个键。名字：up down left right ok reset。"""
+    """五向键 + AN3(RA1) 扩展键。名字：up down left right ok an3。"""
 
     def __init__(self, board):
         self._b = board

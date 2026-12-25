@@ -1,6 +1,6 @@
 """各模块共用的常量：按键名、器件地址、各种上限。数值均来自板子实测。"""
 
-BUTTON_ORDER = ("up", "down", "left", "right", "ok", "reset")   # KEYS 位图 bit0–bit5
+BUTTON_ORDER = ("up", "down", "left", "right", "ok", "an3")     # KEYS 位图 bit0–bit5；bit5=AN3(RA1)，AN1(RE3/MCLR) 才是硬件复位键
 BUTTON_BITS = {name: 1 << i for i, name in enumerate(BUTTON_ORDER)}
 
 OLED_WIDTH = 128

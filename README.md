@@ -124,7 +124,7 @@ b.buzzer.melody([(880, 100), (0, 50), (988, 100)])   # 直接给 [(频率, 毫�
 ### 按键
 
 ```python
-b.buttons.state()                # {"up": False, "down": False, "left": ..., "right": ..., "ok": ..., "reset": ...}
+b.buttons.state()                # {"up": False, "down": False, "left": ..., "right": ..., "ok": ..., "an3": ...}
 b.buttons.pressed()              # 此刻按着的键
 b.buttons.events()               # 自上次读取以来发生过的 [("ok", "press"), ("ok", "release")]，很快的一下也不会漏
 b.buttons.wait()                 # 等任意键按下，返回键名
@@ -132,7 +132,7 @@ b.buttons.wait(("left", "right"), timeout=10)
 b.buttons.wait_release("ok")
 ```
 
-五向键：`up` `down` `left` `right` `ok`；`reset` 是 RA1 上那个键（aimika_bridge 固件下按它不复位，就是个普通按键）。
+五向键：`up` `down` `left` `right` `ok`；`an3` 是 AN3（RA1）扩展按键，普通输入，不会复位（硬件复位键是 AN1 / RE3/MCLR）。
 
 **关于旋转编码器**：板上的 RB6/RB7 一对引脚被 USB 串口（MCP2221）和旋转编码器经 SW2 物理复用，二者不能同时占用。本 SDK 默认走 USB 模式（SW2 拨上位 UART），此时编码器不可用。要使用编码器，需让固件进入 J6 模式（SW2 拨下位编码器、按住 RA7 开机），串口随之改走 J6 外接的 USB2TTL，连接时用 `--port` 指定该串口。SDK 目前未封装编码器读数，可直接发 `aimika_bridge raw ENC` 调用固件命令。两种模式的进入方式、接线与状态屏详见[固件仓库 README 的「串口与旋转编码器」](https://github.com/HonestQiao/aimika_bridge-firmware#串口与旋转编码器)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）。
 
@@ -270,7 +270,7 @@ python examples/led.py --port /dev/cu.usbmodem142101  # 真板实测；Windows �
 | `RSTINFO` | `OK boots= pcon= cause=… prev=…` | 复位取证 |
 | `BAUD <rate>` / `RESET` / `ECHO <text>` / `RXCOUNT` | | 9600–460800；上电 115200 |
 | `LED <0-1023>` / `BLINK <ms>` | | 0 最亮；每周期亮 50ms |
-| `KEYS` | `OK cur=<hex> press=<hex> rel=<hex>` | 位：up down left right ok reset；press/rel 读走即清 |
+| `KEYS` | `OK cur=<hex> press=<hex> rel=<hex>` | 位：up down left right ok an3；press/rel 读走即清 |
 | `OLEDINIT` / `OLEDPAGE <p> *128` / `OLEDFRAME *1024` | `OK` / `ERR 6` | 页格式：8 页 × 128 列，低位在上 |
 | `OLEDCLR` / `OLEDON` / `OLEDOFF` / `OLEDCON <0-255>` / `OLEDINV <0\|1>` | `OK` | |
 | `TONE <dev> <hz> <ms> [duty]` / `TONE 0` / `TONE <dev> 0` | `OK` | dev 1 蜂鸣器 30–10kHz，2 扬声器 490–10kHz（占空比 ≤10%）；ms=0 一直响 |
@@ -287,7 +287,7 @@ python examples/led.py --port /dev/cu.usbmodem142101  # 真板实测；Windows �
 
 ## AI 编程
 
-三者共用 SDK 核心（`Aimika_bridge` 门面），不重复实现协议或业务逻辑。
+三者共用 SDK 核心（`Aimika_bridge` 统一接口），不重复实现协议或业务逻辑。
 
 ### MCP 服务器
 

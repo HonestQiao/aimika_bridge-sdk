@@ -1,6 +1,6 @@
 """演示①：自然语言操控 AI 米卡。
 
-输入一句中文，解析意图后调用 SDK 门面动作（与 CLI/MCP 共用核心）。
+输入一句中文，解析意图后调用 SDK 接口（与 CLI/MCP 共用核心）。
 示例：
     python3 examples/nl_control.py "把温湿度显示到屏幕上"
     python3 examples/nl_control.py "让 LED 亮一点"

@@ -1,6 +1,6 @@
 """aimika_bridge MCP 服务器 —— 把 AI 米卡的能力暴露成 MCP 工具。
 
-设计：所有工具都是对 SDK 门面 `Aimika_bridge` 的薄封装，与 CLI/Skill 共用同一套核心，
+设计：所有工具都是对 SDK 统一入口 `Aimika_bridge` 的薄封装，与 CLI/Skill 共用同一套核心，
 不重复实现任何协议或业务逻辑。
 
 启动（stdio，供 MCP 客户端拉起）：
@@ -331,7 +331,7 @@ def read_buttons() -> str:
 
 @server.tool()
 def buttons_wait(keys: str = "", timeout: float = 5.0, release: bool = False) -> str:
-    """等待按键按下或松开。keys 为逗号分隔的键名（up/down/left/right/ok/reset），留空表示任意键。"""
+    """等待按键按下或松开。keys 为逗号分隔的键名（up/down/left/right/ok/an3），留空表示任意键。"""
     b = _connect()
     wanted = [k.strip() for k in keys.split(",") if k.strip()] or None
     name = b.buttons.wait_release(wanted, timeout) if release else b.buttons.wait(wanted, timeout)
