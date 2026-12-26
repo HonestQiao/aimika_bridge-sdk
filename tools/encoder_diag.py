@@ -43,7 +43,7 @@ def main() -> int:
     try:
         hello = b.board.command("HELLO")
         if "mode=J6" not in hello:
-            emit("!! 非 J6 模式，请按住 RA7 开机")
+            emit("!! 非 J6 模式，请按住 RA7 开机记住 ENC（或按住 AN2 开机切回 UART）")
             return 2
         b.board.command("ENC R")
         emit(f"模式 J6，已清零。空闲电平：{b.board.command('RXLINE').strip()}")

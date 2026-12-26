@@ -44,7 +44,7 @@ aimika_bridge --sim doctor
 > Windows 若激活时提示"禁止运行脚本"，可改用 CMD 执行 `.venv\Scripts\activate.bat`，或在 PowerShell 先运行 `Set-ExecutionPolicy -Scope Process RemoteSigned` 再激活。
 > 完整使用文档：<https://github.com/HonestQiao/aimika_bridge-docs> ｜ <https://gitee.com/honestqiao/aimika_bridge-docs>
 
-**连接真板**——板子上需要 **aimika_bridge v1.0.0** 固件，见 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）的 `aimika_bridge_v1.0.0.hex`，用 MPLAB SNAP 烧录一次。具体步骤见固件仓库的 `flash.sh`（读 ID → 烧录 → 再烧一次作 SNAP 复位 → 读回校验）。
+**连接真板**——板子上需要 **aimika_bridge v1.1.0** 固件，见 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）的 `aimika_bridge_v1.1.0.hex`，用 MPLAB SNAP 烧录一次。具体步骤见固件仓库的 `flash.sh`（读 ID → 烧录 → 再烧一次作 SNAP 复位 → 读回校验）。
 
 ```bash
 aimika_bridge doctor                            # 自检：环境、串口、板子、固件、延迟
@@ -134,7 +134,7 @@ b.buttons.wait_release("ok")
 
 五向键：`up` `down` `left` `right` `ok`；`an3` 是 AN3（RA1）扩展按键，普通输入，不会复位（硬件复位键是 AN1 / RE3/MCLR）。
 
-**关于旋转编码器**：板上的 RB6/RB7 一对引脚被 USB 串口（MCP2221）和旋转编码器经 SW2 物理复用，二者不能同时占用。本 SDK 默认走 USB 模式（SW2 拨上位 UART），此时编码器不可用。要使用编码器，需让固件进入 J6 模式（SW2 拨下位编码器、按住 RA7 开机），串口随之改走 J6 外接的 USB2TTL，连接时用 `--port` 指定该串口。SDK 目前未封装编码器读数，可直接发 `aimika_bridge raw ENC` 调用固件命令。两种模式的进入方式、接线与状态屏详见[固件仓库 README 的「串口与旋转编码器」](https://github.com/HonestQiao/aimika_bridge-firmware#串口与旋转编码器)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）。
+**关于旋转编码器**：板上的 RB6/RB7 一对引脚被 USB 串口（MCP2221）和旋转编码器经 SW2 物理复用，二者不能同时占用。本 SDK 默认走 USB 模式（SW2 拨上位 UART），此时编码器不可用。要使用编码器，需让固件进入 J6 模式（按住 RA7 开机记住 ENC、按住 AN2 开机切回并记住 UART，不按键沿用记忆；SW2 仍须拨下位编码器），串口随之改走 J6 外接的 USB2TTL，连接时用 `--port` 指定该串口。SDK 目前未封装编码器读数，可直接发 `aimika_bridge raw ENC` 调用固件命令。两种模式的进入方式、接线与状态屏详见[固件仓库 README 的「串口与旋转编码器」](https://github.com/HonestQiao/aimika_bridge-firmware#串口与旋转编码器)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）。
 
 ### LED 与马达
 
@@ -194,7 +194,7 @@ SDK 的红外采集链路（`IRSTART`/`IRREAD` → 0.5µs 时间戳 → NEC 解�
 ### 状态和自检
 
 ```python
-b.info                    # {"fw": "1.0.0", "proto": 1, "baud": 115200, "up_ms": ..., "devices": [...]}
+b.info                    # {"fw": "1.0.1", "proto": 1, "baud": 115200, "up_ms": ..., "devices": [...]}
 b.reset_info()            # 这次为什么复位、上次运行了多久（POR/BOR/MCLR/WDT/…）
 b.i2c_scan()              # 板上的 I2C 器件地址
 b.ping_ms(50)             # 往返延迟

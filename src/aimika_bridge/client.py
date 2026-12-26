@@ -116,7 +116,7 @@ class Aimika_bridge:
             if info["proto"] < self._require_proto:
                 raise Aimika_bridgeFirmwareError(
                     f"板上的固件是 aimika_bridge v{info['fw']}（协议 {info['proto']}），这个版本的 SDK 要协议 "
-                    f"{self._require_proto}。请重新烧录 sdk 自带的 aimika_bridge_v1.0.0.hex")
+                    f"{self._require_proto}。请重新烧录 sdk 自带的 aimika_bridge_v1.1.0.hex")
             if not self._simulate and self._handshake_baud != self._baud:
                 board.set_baud(self._baud)
         except Exception:

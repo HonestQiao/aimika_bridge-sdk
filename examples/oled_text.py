@@ -13,7 +13,7 @@ from _common import parser, connect
 def main() -> None:
     args = parser("OLED 文字显示").parse_args()
     with connect(args) as b:
-        b.oled.clear().text("AIMIKA_BRIDGE", 0, 0, 16).text("FW 1.0.0", 0, 20, 16).show()
+        b.oled.clear().text("AIMIKA_BRIDGE", 0, 0, 16).text("FW 1.1.0", 0, 20, 16).show()
         time.sleep(2.0)
         b.oled.clear().text("Hello, World!", 0, 24, 16).show()
         time.sleep(1.0)

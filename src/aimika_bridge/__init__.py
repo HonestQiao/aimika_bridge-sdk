@@ -15,7 +15,7 @@ from .errors import (Aimika_bridgeCommandError, Aimika_bridgeConnectError, Aimik
 from .sim import LoopbackLink, VirtualFirmware
 from .transport import BAUDS, DEFAULT_BAUD, PID, VID, PortInfo, discover_ports
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __all__ = ["Aimika_bridge", "play_frames", "songs", "Aimika_bridgeError", "Aimika_bridgeConnectError", "Aimika_bridgePortBusy", "Aimika_bridgeTimeout",
            "Aimika_bridgeProtocolError", "Aimika_bridgeFirmwareError", "Aimika_bridgeCommandError", "VirtualFirmware",
            "LoopbackLink", "PortInfo", "discover_ports", "BAUDS", "DEFAULT_BAUD", "VID", "PID", "DEFAULT",

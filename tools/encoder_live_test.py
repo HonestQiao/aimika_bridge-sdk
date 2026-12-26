@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """旋转编码器实时采样：按住测试期间转动编码器，脚本密集读 ENC 并打印每次变化。
 
-用法（J6 模式下，SW2 拨编码器、按住 RA7 开机、USB2TTL 接好）：
+用法（J6 模式下，SW2 拨编码器、按住 RA7 开机记住 ENC、USB2TTL 接好）：
     python3 tools/encoder_live_test.py --port /dev/cu.SLAB_USBtoUART
 
 运行后按提示转动编码器旋钮（正反转都可以）；脚本每 50ms 读一次计数，
@@ -41,7 +41,7 @@ def main() -> int:
         # 确认模式与版本
         hello = b.board.command("HELLO")
         if "mode=J6" not in hello:
-            emit("!! 当前不是 J6 模式（HELLO 无 mode=J6）。请按住 RA7 开机、SW2 拨编码器后重试。")
+            emit("!! 当前不是 J6 模式（HELLO 无 mode=J6）。请按住 RA7 开机记住 ENC、SW2 拨编码器后重试（按住 AN2 开机可切回 UART）。")
             return 2
         emit("模式确认：J6（" + hello.strip() + "）")
 

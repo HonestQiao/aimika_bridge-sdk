@@ -13,7 +13,7 @@ from collections import deque
 from .consts import BUTTON_BITS, IR_DEVICES, SRAM_SIZE
 from .transport import BAUDS, DEFAULT_BAUD, Link
 
-FW_VERSION = "1.0.0"
+FW_VERSION = "1.0.1"
 PROTO_VERSION = 1
 FB_ADDR = 0x400            # OLED 帧缓冲放在 SRAM 的这里
 MELODY_ADDR = 0x1000       # 旋律音符表放在 SRAM 的这里

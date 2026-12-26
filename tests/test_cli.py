@@ -163,8 +163,8 @@ class TestPackagedFirmware(unittest.TestCase):
     def test_hints(self):
         from aimika_bridge.firmware import flash_hint
         self.assertIn("没有带固件", flash_hint(None))
-        self.assertIn("aimika_bridge_v1.0.0.hex", flash_hint({"path": "/x/aimika_bridge_v1.0.0.hex", "md5": "ab" * 16, "fw": "0.3.0", "proto": 1}))
-        self.assertNotIn("协议", flash_hint({"path": "/x/aimika_bridge_v1.0.0.hex", "md5": "ab" * 16, "fw": None, "proto": None}))
+        self.assertIn("aimika_bridge_v1.1.0.hex", flash_hint({"path": "/x/aimika_bridge_v1.1.0.hex", "md5": "ab" * 16, "fw": "0.3.0", "proto": 1}))
+        self.assertNotIn("协议", flash_hint({"path": "/x/aimika_bridge_v1.1.0.hex", "md5": "ab" * 16, "fw": None, "proto": None}))
 
 
 if __name__ == "__main__":
