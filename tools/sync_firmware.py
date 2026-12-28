@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把编译好的固件放进 SDK 包里（`src/aimika_bridge/firmware/`），顺带记下版本号。
 
-  python3 tools/sync_firmware.py                 # 用 aimika_bridge/firmware/firmware/aimika_bridge_v1.1.0.hex
+  python3 tools/sync_firmware.py                 # 用 aimika_bridge/firmware/firmware/aimika_bridge_v1.1.1.hex
   python3 tools/sync_firmware.py 别的.hex         # 用指定的 hex
 
 固件版本、协议版本从 https://github.com/HonestQiao/aimika_bridge-firmware 的 src/board.h 中 FW_VERSION / PROTO_VERSION 读。
@@ -29,7 +29,7 @@ def define(text: str, name: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("hex", nargs="?", default=os.path.join(SRC_DIR, "firmware", "aimika_bridge_v1.1.0.hex"))
+    ap.add_argument("hex", nargs="?", default=os.path.join(SRC_DIR, "firmware", "aimika_bridge_v1.1.1.hex"))
     ap.add_argument("--allow-diag", action="store_true", help="允许打包带诊断命令的构建")
     a = ap.parse_args()
     with open(os.path.join(SRC_DIR, "src", "board.h"), encoding="utf-8") as f:
@@ -45,13 +45,13 @@ def main() -> int:
     if not re.search(rb"^:00000001FF\r?$", data, re.M):
         sys.exit(f"{a.hex} 没有结束记录（:00000001FF），文件不完整")
     os.makedirs(DST_DIR, exist_ok=True)
-    shutil.copyfile(a.hex, os.path.join(DST_DIR, "aimika_bridge_v1.1.0.hex"))
+    shutil.copyfile(a.hex, os.path.join(DST_DIR, "aimika_bridge_v1.1.1.hex"))
     with open(os.path.join(DST_DIR, "aimika_bridge.version"), "w", encoding="ascii") as f:
         f.write(f"{fw} {proto}\n")
     md5 = hashlib.md5(data).hexdigest()
     print(f"已打包 aimika_bridge v{fw}（协议 {proto}{'，带诊断命令' if diag != '0' else ''}）")
     print(f"  {len(data)} 字节  md5 {md5}")
-    print(f"  → {DST_DIR}/aimika_bridge_v1.1.0.hex")
+    print(f"  → {DST_DIR}/aimika_bridge_v1.1.1.hex")
     return 0
 
 

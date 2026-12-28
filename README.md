@@ -44,7 +44,7 @@ aimika_bridge --sim doctor
 > Windows 若激活时提示"禁止运行脚本"，可改用 CMD 执行 `.venv\Scripts\activate.bat`，或在 PowerShell 先运行 `Set-ExecutionPolicy -Scope Process RemoteSigned` 再激活。
 > 完整使用文档：<https://github.com/HonestQiao/aimika_bridge-docs> ｜ <https://gitee.com/honestqiao/aimika_bridge-docs>
 
-**连接真板**——板子上需要 **aimika_bridge v1.1.0** 固件，见 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）的 `aimika_bridge_v1.1.0.hex`，用 MPLAB SNAP 烧录一次。具体步骤见固件仓库的 `flash.sh`（读 ID → 烧录 → 再烧一次作 SNAP 复位 → 读回校验）。
+**连接真板**——板子上需要 **aimika_bridge v1.1.1** 固件，见 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）的 `aimika_bridge_v1.1.1.hex`，用 MPLAB SNAP 烧录一次。具体步骤见固件仓库的 `flash.sh`（读 ID → 烧录 → 再烧一次作 SNAP 复位 → 读回校验）。
 
 ```bash
 aimika_bridge doctor                            # 自检：环境、串口、板子、固件、延迟
