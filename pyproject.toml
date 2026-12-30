@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,6 +8,8 @@ version = "1.2.0"
 description = "威芯米 AI 米卡 Python SDK：点亮 OLED、放音乐、读传感器、等按键"
 readme = "README.md"
 requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["pyserial>=3.5", "Pillow>=9.1"]
 
 [project.optional-dependencies]
