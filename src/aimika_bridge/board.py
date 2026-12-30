@@ -58,8 +58,12 @@ class Bridge:
         fw = d["fw"]
         self.proto_version = int(d["proto"])
         dev = [int(x, 16) for x in d.get("dev", "").split(",") if x]
+        # boot=BOOTLOADER|DIRECT（v1.2.0 起追加；旧固件没有该字段 → None）
+        boot = d.get("boot", "").lower()
+        if boot not in ("bootloader", "direct"):
+            boot = None
         return {"fw": fw, "proto": self.proto_version, "baud": int(d["baud"]),
-                "up_ms": int(d["up"]), "devices": dev}
+                "up_ms": int(d["up"]), "devices": dev, "boot": boot}
 
     def uptime_ms(self) -> int:
         return int(self._p.command("PING").split()[1])

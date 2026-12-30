@@ -13,7 +13,7 @@ from collections import deque
 from .consts import BUTTON_BITS, IR_DEVICES, SRAM_SIZE
 from .transport import BAUDS, DEFAULT_BAUD, Link
 
-FW_VERSION = "1.0.1"
+FW_VERSION = "1.2.0"
 PROTO_VERSION = 1
 FB_ADDR = 0x400            # OLED 帧缓冲放在 SRAM 的这里
 MELODY_ADDR = 0x1000       # 旋律音符表放在 SRAM 的这里
@@ -74,6 +74,7 @@ class VirtualFirmware:
         self._clock = clock
         self._boots = 1
         self._prev = None                     # 上一次运行留下的现场
+        self.boot_mode = "DIRECT"             # HELLO 的 boot= 字段；测试可改成 BOOTLOADER
         self.sram = bytearray(SRAM_SIZE)
         self.eeprom50 = bytearray(16 * 1024)  # 24C128
         self.eeprom57 = bytearray(64)         # MCP79410 内置 EEPROM
@@ -300,7 +301,7 @@ class VirtualFirmware:
         if c == "HELLO":
             dev = ",".join(_hex2(a) for a in IR_DEVICES)
             return (f"OK AIMIKA_BRIDGE fw={FW_VERSION} proto={PROTO_VERSION} baud={self.baud}"
-                    f" up={self.uptime_ms()} dev={dev}\r\n").encode()
+                    f" up={self.uptime_ms()} dev={dev} mode=USB boot={self.boot_mode}\r\n").encode()
         if c == "ECHO":
             return ("OK " + arg + "\r\n").encode("ascii", "replace")
         if c == "BAUD":

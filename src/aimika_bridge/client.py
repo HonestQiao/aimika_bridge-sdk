@@ -17,6 +17,7 @@ from .board import Bridge
 from .consts import BUZZER_HZ, SPEAKER_HZ
 from .devices import Audio, Buttons, Ir, Led, Motor, Oled
 from .errors import Aimika_bridgeConnectError, Aimika_bridgeError, Aimika_bridgeFirmwareError, Aimika_bridgeTimeout
+from .firmware import FIRMWARE_REPO, HEX_NAME
 from .protocol import Protocol
 from .sensors import Adc, Eeprom, Imu, Light, Power, Rtc, Sht40, Tcn75, read_all
 from .sim import LoopbackLink, VirtualFirmware
@@ -116,7 +117,7 @@ class Aimika_bridge:
             if info["proto"] < self._require_proto:
                 raise Aimika_bridgeFirmwareError(
                     f"板上的固件是 aimika_bridge v{info['fw']}（协议 {info['proto']}），这个版本的 SDK 要协议 "
-                    f"{self._require_proto}。请重新烧录 sdk 自带的 aimika_bridge_v1.1.1.hex")
+                    f"{self._require_proto}。请从固件仓库 {FIRMWARE_REPO} 获取 {HEX_NAME} 重新烧录")
             if not self._simulate and self._handshake_baud != self._baud:
                 board.set_baud(self._baud)
         except Exception:

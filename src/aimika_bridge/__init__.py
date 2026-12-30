@@ -15,11 +15,11 @@ from .errors import (Aimika_bridgeCommandError, Aimika_bridgeConnectError, Aimik
 from .sim import LoopbackLink, VirtualFirmware
 from .transport import BAUDS, DEFAULT_BAUD, PID, VID, PortInfo, discover_ports
 
-__version__ = "1.0.1"
+__version__ = "1.2.0"
 __all__ = ["Aimika_bridge", "play_frames", "songs", "Aimika_bridgeError", "Aimika_bridgeConnectError", "Aimika_bridgePortBusy", "Aimika_bridgeTimeout",
            "Aimika_bridgeProtocolError", "Aimika_bridgeFirmwareError", "Aimika_bridgeCommandError", "VirtualFirmware",
            "LoopbackLink", "PortInfo", "discover_ports", "BAUDS", "DEFAULT_BAUD", "VID", "PID", "DEFAULT",
            "__version__"]
 
-#: 随包固件文件的信息：{"path", "bytes", "md5", "fw", "proto"}；这个包没带固件时是 None
+#: 固件文件信息：{"path", "bytes", "md5", "fw", "proto"}；SDK 不随包附带固件，默认 None
 firmware_hex = firmware.hex_info()

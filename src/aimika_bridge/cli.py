@@ -77,12 +77,18 @@ def cmd_ping(args, out: Out) -> int:
     return EXIT_OK
 
 
+def _boot_text(boot: str | None) -> str:
+    return {"bootloader": "经 bootloader 启动（主界面显示 BL）",
+            "direct": "默认启动（直接运行）"}.get(boot, "未知（固件未返回 boot 字段）")
+
+
 def cmd_info(args, out: Out) -> int:
     with _open(args) as b:
         info = b.info
         devs = b.i2c_scan()
         rst = b.reset_info()
         out.item("固件", f"aimika_bridge v{info['fw']}（协议 {info['proto']}）", "fw", info["fw"])
+        out.item("启动模式", _boot_text(info.get("boot")), "boot", info.get("boot"))
         out.item("串口", f"{b.port} @ {info['baud']}" if b.port else "模拟器", "port", b.port)
         out.item("运行时间", f"{info['up_ms'] / 1000:.1f} 秒", "uptime_ms", info["up_ms"])
         out.item("I2C 器件", f"{len(devs)} 个：{_hex(devs)}", "devices", devs)
@@ -128,13 +134,15 @@ def cmd_doctor(args, out: Out) -> int:
             step("连接", True, f"{b.port or '模拟器'}，找到时波特率 {b.proto.link.baud}")
             step("固件", info["proto"] >= 1, f"aimika_bridge v{info['fw']}，协议 {info['proto']}"
                  + ("" if info["proto"] >= 1 else "（这个版本的 SDK 要协议 1，请重新烧录固件）"))
+            step("启动模式", True, _boot_text(info.get("boot")))
             devs = b.i2c_scan()
             step("I2C 器件", len(devs) >= 8, f"{len(devs)} 个：{_hex(devs)}" + ("" if len(devs) >= 8 else "（应有 9 个）"))
             r = b.ping_ms(min(args.n, 50))
             step("延迟", r["median"] < 50, f"往返中位 {r['median']:.2f} ms（最大 {r['max']:.2f}）")
             rst = b.reset_info()
             step("复位记录", True, f"{' '.join(rst['cause']) or '无'}；第 {rst['boots']} 次启动")
-            out.put(fw=info["fw"], proto=info["proto"], devices=devs, ping_ms=r, reset=rst, port=b.port)
+            out.put(fw=info["fw"], proto=info["proto"], boot=info.get("boot"),
+                    devices=devs, ping_ms=r, reset=rst, port=b.port)
     except Aimika_bridgeError as e:
         step("连接", False, str(e))
         out.put(error=str(e), error_type=type(e).__name__)
@@ -382,7 +390,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("doctor", cmd_doctor, "自检：环境、串口、连接、固件、延迟、器件")
     p.add_argument("-n", type=int, default=30, help="延迟测几次")
 
-    p = add("info", cmd_info, "板子信息：固件版本、运行时间、器件、复位原因")
+    p = add("info", cmd_info, "板子信息：固件版本、启动模式、运行时间、器件、复位原因")
 
     p = add("ping", cmd_ping, "往返延迟")
     p.add_argument("-n", type=int, default=50, help="测几次")

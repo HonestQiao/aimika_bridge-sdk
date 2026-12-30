@@ -2,6 +2,7 @@ import unittest
 
 import helpers  # noqa: F401
 from aimika_bridge import __version__
+from aimika_bridge.board import Bridge
 from aimika_bridge.errors import Aimika_bridgeCommandError
 from aimika_bridge.protocol import Protocol
 from aimika_bridge.sim import FW_VERSION, LoopbackLink, VirtualFirmware, crc8, nec_pulses
@@ -41,7 +42,26 @@ class TestFirmwareCommands(unittest.TestCase):
         r = x(self.fw, "HELLO")
         self.assertIn(f"fw={FW_VERSION} proto=1 baud=115200", r)
         self.assertIn("dev=10,38,3C,44,49,50,57,6B,6F", r)
+        self.assertIn("mode=USB boot=DIRECT", r)
         self.assertTrue(x(self.fw, "ping").startswith("OK PONG"))          # 不分大小写
+
+    def test_hello_boot_mode_field(self):
+        self.fw.boot_mode = "BOOTLOADER"
+        self.assertIn("boot=BOOTLOADER", x(self.fw, "HELLO"))
+        # SDK 解析：BOOTLOADER/DIRECT → bootloader/direct；旧固件缺字段 → None
+        hdr = "AIMIKA_BRIDGE fw=1.2.0 proto=1 baud=115200 up=1 dev=10"
+
+        class Stub:
+            def __init__(self, resp):
+                self.resp = resp
+
+            def command(self, line):
+                return self.resp
+
+        for resp, want in ((hdr + " boot=BOOTLOADER", "bootloader"),
+                           (hdr + " boot=DIRECT", "direct"),
+                           (hdr, None)):
+            self.assertEqual(Bridge(Stub(resp)).hello()["boot"], want)
 
     def test_empty_and_unknown(self):
         self.assertEqual(self.fw.feed(b"\n\r\n   \n"), b"")

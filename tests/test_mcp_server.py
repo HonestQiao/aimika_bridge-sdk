@@ -36,6 +36,7 @@ class McpServerTest(unittest.TestCase):
     def test_board_info_devices(self):
         r = self._call(mcp_server.board_info)
         self.assertEqual(r["proto"], 1)
+        self.assertEqual(r["boot"], "direct")
         self.assertIsInstance(r["devices"], list)
         self.assertEqual(len(r["devices"]), 9)
 

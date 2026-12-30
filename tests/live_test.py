@@ -47,6 +47,7 @@ def main():
     c_start = b.rx_counters()   # 基线：串口错误是上电累计值，末段用差值判本次有无新增
     check("协议 1", b.info["proto"] == 1, b.info)
     check("HELLO 带器件表", len(b.info["devices"]) >= 8, ", ".join(f"{d:02X}" for d in b.info["devices"]))
+    check("HELLO 带启动模式", b.info.get("boot") in ("bootloader", "direct"), str(b.info.get("boot")))
     check("HELLO 器件表 = 现扫", b.info["devices"] == b.i2c_scan())
     r = b.ping_ms(50)
     check("延迟中位 < 20ms", r["median"] < 20, f"中位 {r['median']:.2f}ms 最大 {r['max']:.2f}ms")

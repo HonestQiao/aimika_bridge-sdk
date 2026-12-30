@@ -40,6 +40,7 @@ class TestCliSim(unittest.TestCase):
         code, d = run_json("--sim", "info", "--json")
         self.assertEqual(code, EXIT_OK)
         self.assertEqual(d["fw"], __version__)
+        self.assertEqual(d["boot"], "direct")
         self.assertEqual(d["devices"][0], 0x10)
         self.assertIsInstance(d["uptime_ms"], int)
         self.assertEqual(d["reset"]["boots"], 1)
@@ -141,14 +142,14 @@ class TestCliSim(unittest.TestCase):
 
 
 class TestPackagedFirmware(unittest.TestCase):
-    """随包固件：tools/sync_firmware.py 放进 src/aimika_bridge/firmware/ 的 hex 和版本文件。"""
+    """固件信息：SDK 不随包附带 hex，hex_info 读取指定目录（如固件仓库的 firmware/）。"""
 
     def test_hex_info(self):
         import hashlib
         import os
         from aimika_bridge import firmware
         with tempfile.TemporaryDirectory() as d:
-            self.assertIsNone(firmware.hex_info(d))                         # 没带固件
+            self.assertIsNone(firmware.hex_info(d))                         # 目录里没有 hex
             data = b":020000040000FA\n:00000001FF\n"
             with open(os.path.join(d, firmware.HEX_NAME), "wb") as f:
                 f.write(data)
@@ -162,9 +163,11 @@ class TestPackagedFirmware(unittest.TestCase):
 
     def test_hints(self):
         from aimika_bridge.firmware import flash_hint
-        self.assertIn("没有带固件", flash_hint(None))
-        self.assertIn("aimika_bridge_v1.1.1.hex", flash_hint({"path": "/x/aimika_bridge_v1.1.1.hex", "md5": "ab" * 16, "fw": "0.3.0", "proto": 1}))
-        self.assertNotIn("协议", flash_hint({"path": "/x/aimika_bridge_v1.1.1.hex", "md5": "ab" * 16, "fw": None, "proto": None}))
+        self.assertIn("不随包附带", flash_hint(None))
+        self.assertIn("aimika_bridge_v1.2.0.hex", flash_hint(None))
+        self.assertIn("aimika_bridge_v1.2.0_app.hex", flash_hint(None))
+        self.assertIn("aimika_bridge_v1.2.0.hex", flash_hint({"path": "/x/aimika_bridge_v1.2.0.hex", "md5": "ab" * 16, "fw": "0.3.0", "proto": 1}))
+        self.assertNotIn("协议", flash_hint({"path": "/x/aimika_bridge_v1.2.0.hex", "md5": "ab" * 16, "fw": None, "proto": None}))
 
 
 if __name__ == "__main__":

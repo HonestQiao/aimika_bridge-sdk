@@ -30,6 +30,7 @@ class TestAimika_bridgeSim(unittest.TestCase):
 
     def test_info(self):
         self.assertEqual(self.b.info["proto"], 1)
+        self.assertEqual(self.b.info["boot"], "direct")
         self.assertEqual(self.b.info["devices"][0], 0x10)
         self.assertIn("模拟器", repr(self.b))
         self.assertTrue(self.b.connected)

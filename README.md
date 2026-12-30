@@ -44,7 +44,12 @@ aimika_bridge --sim doctor
 > Windows 若激活时提示"禁止运行脚本"，可改用 CMD 执行 `.venv\Scripts\activate.bat`，或在 PowerShell 先运行 `Set-ExecutionPolicy -Scope Process RemoteSigned` 再激活。
 > 完整使用文档：<https://github.com/HonestQiao/aimika_bridge-docs> ｜ <https://gitee.com/honestqiao/aimika_bridge-docs>
 
-**连接真板**——板子上需要 **aimika_bridge v1.1.1** 固件，见 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）的 `aimika_bridge_v1.1.1.hex`，用 MPLAB SNAP 烧录一次。具体步骤见固件仓库的 `flash.sh`（读 ID → 烧录 → 再烧一次作 SNAP 复位 → 读回校验）。
+**连接真板**——板子上需要 **aimika_bridge v1.2.0** 固件，见 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）（SDK 不随包附带固件，发布版 hex 统一由固件仓库提供）：
+
+- **SNAP 烧录**：`aimika_bridge_v1.2.0.hex`，用 MPLAB SNAP 烧一次，步骤见固件仓库 `flash.sh`（读 ID → 烧录 → 再烧一次作 SNAP 复位 → 读回校验）；
+- **Type-C 串口烧录（可选）**：先经 SNAP 烧入一次 [aimika-bootloader](https://github.com/HonestQiao/aimika-bootloader) 引导块（`aimika_bootloader_v1.0.0.hex`），之后用固件仓库的 `flash_app.py` 烧 `aimika_bridge_v1.2.0_app.hex`（`0x0800` 起，约 18 秒），顶栏出现 `BL` 标记即表示经引导块启动。
+
+两份 hex 不能混用：SNAP 用 `aimika_bridge_v1.2.0.hex`（`0x0000` 起），串口用 `aimika_bridge_v1.2.0_app.hex`（`0x0800` 起）。完整说明见固件仓库 README 与[使用文档](https://github.com/HonestQiao/aimika_bridge-docs)。
 
 ```bash
 aimika_bridge doctor                            # 自检：环境、串口、板子、固件、延迟
@@ -194,7 +199,7 @@ SDK 的红外采集链路（`IRSTART`/`IRREAD` → 0.5µs 时间戳 → NEC 解�
 ### 状态和自检
 
 ```python
-b.info                    # {"fw": "1.0.1", "proto": 1, "baud": 115200, "up_ms": ..., "devices": [...]}
+b.info                    # {"fw": "1.2.0", "proto": 1, "baud": 115200, "up_ms": ..., "devices": [...], "boot": "direct"}
 b.reset_info()            # 这次为什么复位、上次运行了多久（POR/BOR/MCLR/WDT/…）
 b.i2c_scan()              # 板上的 I2C 器件地址
 b.ping_ms(50)             # 往返延迟
@@ -205,6 +210,8 @@ b.board.i2c_xfer(0x6B, b"\x00", 1)        # 任意 I2C 事务 → b"\x05"
 b.board.sram_write(0, data); b.board.sram_read(0, len(data))   # 板上 128KB SRAM
 ```
 
+`b.info["boot"]`：本次启动方式，`"bootloader"`（经引导块，主界面显示 `BL`）或 `"direct"`（直接启动）；旧固件无该字段时为 `None`。
+
 ## 命令行
 
 每条命令都支持 `--json`，方便脚本和 AI 代理。全局选项 `--port --baud --sim --json` 写在子命令前后都行。
@@ -212,7 +219,7 @@ b.board.sram_write(0, data); b.board.sram_read(0, len(data))   # 板上 128KB SR
 | 命令 | 作用 |
 | --- | --- |
 | `aimika_bridge doctor` | 自检；全通过返回 0，否则返回 1 |
-| `aimika_bridge info` | 固件版本、运行时间、器件、复位原因 |
+| `aimika_bridge info` | 固件版本、启动模式、运行时间、器件、复位原因 |
 | `aimika_bridge ping [-n 50]` | 往返延迟 |
 | `aimika_bridge led on\|off\|blink [ms]\|<0-100>` | LED |
 | `aimika_bridge oled text 你好 [--x N --y N --size N] [--snapshot a.png]` | 显示文字 |
@@ -259,14 +266,14 @@ python examples/led.py --port /dev/cu.usbmodem142101  # 真板实测；Windows �
 
 ## 固件协议
 
-**当前版本：aimika_bridge v1.0，协议 1**
+**当前版本：aimika_bridge v1.2.0，协议 1**
 
 一行一条命令（≤95 字符，`\n` 结尾，不分大小写），一行应答 `OK …` 或 `ERR <码> …`。数值参数一律十进制。
 命令里带 `*<n>` 时，换行后跟 n 个原始字节（载荷），固件收满回 `OK`。
 
 | 命令 | 应答 | 说明 |
 | --- | --- | --- |
-| `PING` / `HELLO` | `OK PONG <ms>` / `OK AIMIKA_BRIDGE fw= proto= baud= up= dev=` | 握手；dev 是上电扫到的器件 |
+| `PING` / `HELLO` | `OK PONG <ms>` / `OK AIMIKA_BRIDGE fw= proto= baud= up= dev= mode= boot=` | 握手；dev 是上电扫到的器件，mode=USB\|J6，boot=BOOTLOADER\|DIRECT |
 | `RSTINFO` | `OK boots= pcon= cause=… prev=…` | 复位取证 |
 | `BAUD <rate>` / `RESET` / `ECHO <text>` / `RXCOUNT` | | 9600–460800；上电 115200 |
 | `LED <0-1023>` / `BLINK <ms>` | | 0 最亮；每周期亮 50ms |
@@ -347,7 +354,7 @@ python examples/nl_control.py "把温湿度显示到屏幕上"
 cd tests && python -m unittest discover -s . -p "test_*.py"   # Windows 用 python；macOS/Linux 亦可用 python3
 ```
 
-共 122 个单元测试，不需要硬件；`live_test.py` 是对真板子的回归，板子连着时手动跑。
+共 129 个单元测试，不需要硬件；`live_test.py` 是对真板子的回归，板子连着时手动跑。
 
 IMU 连续采集验证（要连板子）：
 
@@ -372,13 +379,30 @@ python tools/imu_stream_test.py --hz 100 --seconds 10   # macOS/Linux 亦可用 
 
 ## 相关链接
 
-- 固件仓库：
-  - GitHub：<https://github.com/HonestQiao/aimika_bridge-firmware>
-  - Gitee：<https://gitee.com/honestqiao/aimika_bridge-firmware>
-- SDK 仓库（本仓库）：
-  - GitHub：<https://github.com/HonestQiao/aimika_bridge-sdk>
-  - Gitee：<https://gitee.com/honestqiao/aimika_bridge-sdk>
-- 文档仓库：
-  - GitHub：<https://github.com/HonestQiao/aimika_bridge-docs>
-  - Gitee：<https://gitee.com/honestqiao/aimika_bridge-docs>
+### aimika-bootloader 仓库
+
+- GitHub：<https://github.com/HonestQiao/aimika-bootloader>
+- Gitee：<https://gitee.com/honestqiao/aimika-bootloader>
+- 说明：通用引导块 v1.0.0（`aimika_bootloader_v1.0.0.hex`，SNAP 首次烧录，之后可经 Type-C 串口更新应用）
+
+### aimika_bridge-firmware 仓库
+
+- GitHub：<https://github.com/HonestQiao/aimika_bridge-firmware>
+- Gitee：<https://gitee.com/honestqiao/aimika_bridge-firmware>
+- 说明：固件 v1.2.0，协议 1；含 SNAP 版 `aimika_bridge_v1.2.0.hex` 与串口版 `aimika_bridge_v1.2.0_app.hex`
+
+### aimika_bridge-sdk 仓库（本仓库）
+
+- GitHub：<https://github.com/HonestQiao/aimika_bridge-sdk>
+- Gitee：<https://gitee.com/honestqiao/aimika_bridge-sdk>
+- 说明：Python SDK 与命令行工具，当前版本 1.2.0（含 MCP 服务器与 Skill）
+
+### aimika_bridge-docs 仓库
+
+- GitHub：<https://github.com/HonestQiao/aimika_bridge-docs>
+- Gitee：<https://gitee.com/honestqiao/aimika_bridge-docs>
+- 说明：19 篇使用文档与配套示例代码，入口 `README.md`，重点看 `02-flashing.md`、`03-cli.md`、`04-sdk-quickstart.md`
+
+### 其他资料
+
 - 实践分享帖：<https://forum.eepw.com.cn/thread/402951/1>

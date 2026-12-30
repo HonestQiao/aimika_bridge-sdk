@@ -19,7 +19,7 @@ from contextlib import asynccontextmanager
 
 from mcp.server.mcpserver import MCPServer
 
-from . import songs
+from . import __version__, songs
 from .client import Aimika_bridge
 
 # 惰性连接：server 启动时不碰串口（毫秒级完成工具注册），首次工具调用时才连。
@@ -67,6 +67,7 @@ async def _lifespan(server: MCPServer):
 
 server = MCPServer(
     name="aimika_bridge",
+    version=__version__,
     instructions="威芯米 AI 米卡开发板的控制工具。自检、传感器与光照、中文显示到 OLED、LED、声音、按键、红外、马达、时钟、EEPROM、I2C/ADC 与固件原始命令。",
     lifespan=_lifespan,
 )
@@ -75,9 +76,10 @@ server = MCPServer(
 # --------------------------------------------------------------------------- 状态与自检
 @server.tool()
 def board_info() -> str:
-    """板子信息：固件版本、协议、运行时间、器件地址、复位原因。"""
+    """板子信息：固件版本、协议、启动模式（bootloader/direct）、运行时间、器件地址、复位原因。"""
     b = _connect()
     return _ok({"fw": b.info.get("fw"), "proto": b.info.get("proto"),
+                "boot": b.info.get("boot"),
                 "uptime_ms": b.uptime_ms, "devices": b.i2c_scan(),
                 "reset": b.reset_info(), "port": b.port, "simulate": b._simulate})
 
@@ -106,6 +108,8 @@ def doctor() -> str:
     step("串口", True, f"{b.port or '模拟器'} @ {b.proto.link.baud}")
     info = b.info
     step("固件", info.get("proto", 0) >= 1, f"v{info.get('fw')}，协议 {info.get('proto')}")
+    boot = {"bootloader": "经 bootloader 启动", "direct": "默认启动"}.get(info.get("boot"), "未知")
+    step("启动模式", True, boot)
     devs = b.i2c_scan()
     step("I2C 器件", len(devs) >= 8, f"{len(devs)} 个：{','.join(f'{d:02X}' for d in devs)}")
     r = b.ping_ms(10)
