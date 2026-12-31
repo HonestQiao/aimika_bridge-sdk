@@ -9,7 +9,7 @@
 - 没有板子也能跑：内置模拟器
 - 配套固件：[aimika_bridge-firmware](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）（源码、发布版 hex、烧录脚本）
 
-![AI 米卡开发板全貌](docs/board_overview.jpg)
+![AI 米卡开发板全貌](https://raw.githubusercontent.com/HonestQiao/aimika_bridge-sdk/main/docs/board_overview.jpg)
 
 ## 安装
 
@@ -47,7 +47,7 @@ aimika_bridge --sim doctor
 **连接真板**——板子上需要 **aimika_bridge v1.2.0** 固件，见 [固件仓库](https://github.com/HonestQiao/aimika_bridge-firmware)（Gitee 镜像：<https://gitee.com/honestqiao/aimika_bridge-firmware>）（SDK 不随包附带固件，发布版 hex 统一由固件仓库提供）：
 
 - **SNAP 烧录**：`aimika_bridge_v1.2.0.hex`，用 MPLAB SNAP 烧一次，步骤见固件仓库 `flash.sh`（读 ID → 烧录 → 再烧一次作 SNAP 复位 → 读回校验）；
-- **Type-C 串口烧录（可选）**：先经 SNAP 烧入一次 [aimika-bootloader](https://github.com/HonestQiao/aimika-bootloader) 引导块（`aimika_bootloader_v1.0.0.hex`），之后用固件仓库的 `flash_app.py` 烧 `aimika_bridge_v1.2.0_app.hex`（`0x0800` 起，约 18 秒），顶栏出现 `BL` 标记即表示经引导块启动。
+- **Type-C 串口烧录（可选）**：先经 SNAP 烧入一次 [aimika-bootloader](https://github.com/HonestQiao/aimika-bootloader) 引导块（`aimika_bootloader_v1.0.0.hex`），之后用固件仓库的 `flash_app.py` 烧 `aimika_bridge_v1.2.0_app.hex`（`0x0800` 起，约 18 秒，按提示按一下 AN1 复位键），顶栏出现 `BL` 标记即表示经引导块启动。
 
 两份 hex 不能混用：SNAP 用 `aimika_bridge_v1.2.0.hex`（`0x0000` 起），串口用 `aimika_bridge_v1.2.0_app.hex`（`0x0800` 起）。完整说明见固件仓库 README 与[使用文档](https://github.com/HonestQiao/aimika_bridge-docs)。
 
@@ -105,7 +105,7 @@ b.oled.invert(True)
 b.oled.off()
 ```
 
-![OLED 显示效果（AI 语音演示）](docs/oled_demo.png)
+![OLED 显示效果（AI 语音演示）](https://raw.githubusercontent.com/HonestQiao/aimika_bridge-sdk/main/docs/oled_demo.png)
 
 `show()` 之后画面留在屏上，程序退出也不会消失。115200 波特下整帧约 0.14 秒（约 7 帧/秒），要放动画可以用 `Aimika_bridge(baud=460800)`（约 14 帧/秒）。
 

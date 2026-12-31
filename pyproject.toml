@@ -12,6 +12,13 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = ["pyserial>=3.5", "Pillow>=9.1"]
 
+[project.urls]
+Homepage = "https://github.com/HonestQiao/aimika_bridge-sdk"
+Repository = "https://github.com/HonestQiao/aimika_bridge-sdk"
+"Gitee 镜像" = "https://gitee.com/honestqiao/aimika_bridge-sdk"
+Documentation = "https://github.com/HonestQiao/aimika_bridge-docs"
+"PyPI" = "https://pypi.org/project/aimika-bridge/"
+
 [project.optional-dependencies]
 mcp = ["mcp>=2.0"]
 
